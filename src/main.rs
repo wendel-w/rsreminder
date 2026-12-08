@@ -5,9 +5,11 @@ use colored::CustomColor;
 use directories::ProjectDirs;
 use rand::RngExt;
 use serde::Deserialize;
-// use std::path::PathBuf;
-// use std::any::type_name_of_val;
+use std::any::type_name_of_val;
 use std::fs;
+use std::io;
+use std::path::Path;
+use std::path::PathBuf;
 use terminal_size::{Width, terminal_size};
 use toml;
 
@@ -18,18 +20,18 @@ use toml;
 // |_| \_\___/_| \_\___|_| |_| |_|_|_| |_|\__,_|\___|_|
 //
 
+const DEFAULT_CONFIG: &str = include_str!("../config.toml");
+
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 struct ConfigToml {
     config: Config,
-    // data: Data,
     passage: Vec<Passage>,
 }
 impl Default for ConfigToml {
     fn default() -> Self {
         Self {
             config: Config::default(),
-            // data: Data::default(),
             passage: [].to_vec(),
         }
     }
@@ -52,7 +54,7 @@ impl Default for Config {
     }
 }
 
-#[derive(Deserialize, Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Deserialize, Debug, Default, Copy, Clone, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Align {
     Left,
@@ -107,33 +109,109 @@ impl Passage {
 }
 
 #[derive(Debug, Parser)]
+#[command(
+    name = "rsreminder",
+    about = "A CLI tool that prints random bible verses"
+)]
 struct Args {
+    /// Print current version
     #[arg(short, long)]
     version: bool,
+    /// Create a default config file
+    #[arg(short, long)]
+    init_config: bool,
+}
+
+// fn config_file_path() -> Option<PathBuf> {
+//     let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder")?;
+//     // Some(proj_dirs.config_dir().join("config.toml"))
+//     let path = proj_dirs.config_dir().join("config.toml");
+//     if Path::new(&path).exists() {
+//         println!("Skipping: '{}' already exists.", path.display());
+//         return Some(path);
+//     }
+//     None
+// }
+fn config_file_path() -> PathBuf {
+    let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder");
+    proj_dirs.expect("REASON").config_dir().join("config.toml")
+}
+
+fn config_file_exists() -> bool {
+    // match config_file_path() {
+    //     Some(_) => {
+    //         return true;
+    //     }
+    //     None => {
+    //         return false;
+    //     }
+    // }
+    let path = config_file_path();
+    if Path::new(&path).exists() {
+        // println!("config file exists! -> {}", path.display());
+        return true;
+    }
+    return false;
+}
+// fn write_if_missing(path: &str, content: &str) -> io::Result<()> {
+//     if Path::new(path).exists() {
+//         println!("Skipping: '{path}' already exists.");
+//         return Ok(());
+//     }
+//
+//     fs::write(path, content.as_bytes())
+// }
+
+fn create_config_file() -> io::Result<PathBuf> {
+    let config_path = config_file_path();
+    fs::write(&config_path, DEFAULT_CONFIG)?;
+    Ok(config_path)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder")
-        .ok_or("Could not determine system config directory")?;
-
-    let config_path = proj_dirs.config_dir().join("config.toml");
-    // let config_path = "config.toml";
-
-    let config_content = fs::read_to_string(config_path)?;
-    let config: ConfigToml = toml::from_str(&config_content)?;
-
+    //parse args
     let args = Args::parse();
-
+    // let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder")
+    //     .ok_or("Could not determine system config directory")?;
+    // Check argument flags
+    //  print version
+    let config_path = config_file_path();
     if args.version {
         println!("Version: {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
+    //  create config file
+    } else if args.init_config {
+        if config_file_exists() {
+            println!("config file {} already exists!", config_path.display());
+            return Ok(());
+        }
+        match create_config_file() {
+            Ok(_) => {
+                println!("config file created at: {}", config_path.display());
+            }
+            Err(e) => {
+                println!("An error occured while creating the file:");
+                println!("{}", e);
+            }
+        }
+        return Ok(());
     }
+    // CHECK IF CONFIG FILE EXISTS
+    if !config_file_exists() {
+        println!("config file {} doesnt exist", config_path.display());
+        println!("create it by running:");
+        println!("\trsreminder --init_config");
+        return Ok(());
+    }
+    // IF EXISTS CARRY ON
+
+    let config_content = fs::read_to_string(&config_path)?;
+    let config: ConfigToml = toml::from_str(&config_content)?;
 
     // Picking random verse
     let random_passage: Passage;
     let passages = config.passage.clone();
     let nr_passages = passages.len();
-    println!("{}", nr_passages);
     if nr_passages <= 0 {
         println!("No passages found in config!");
         return Ok(());
@@ -185,7 +263,6 @@ fn set_up_margin(align: Align, config_text_width: usize) -> (usize, String) {
         Align::Left => margin_length = 0,
         Align::MidLeft => margin_length = (term_width - text_width) / 3,
         Align::Center => margin_length = (term_width - text_width) / 2,
-
         Align::MidRight => margin_length = (term_width - text_width) / 3 * 2,
         Align::Right => margin_length = term_width - text_width,
     }

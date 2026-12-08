@@ -9,17 +9,25 @@
 # Examples:
 # color = [255, 0, 255]
 # color = [230, 230, 230]
-color = "#30a04f"
+# color = "#ffffff"
 
 # Options for alignment: "left", "midleft", "center", "midright", "right"
 # "midleft" and "midright" put the verse to the 1/3 and 2/3 of the screen      ***ENGLISH IS NOT ENGLISHING***
 # Default value is "center", if not specified
 # If a typo accures here rsreminder will throw an error, working on it!
+# align = "right"
+# align = "midright"
 align = "center"
+# align = "midleft"
+# align = "left"
 
 # Default value is 50
 # Negative values will throw error, working on it!
 text_width = 50
+
+# selection_source = "config"
+# selection_source = "file_name"
+
 
 # Specifying a location field is not obligatory
 # Example verses:
