@@ -20,7 +20,7 @@ use toml;
 // |_| \_\___/_| \_\___|_| |_| |_|_|_| |_|\__,_|\___|_|
 //
 
-const DEFAULT_CONFIG: &str = include_str!("../config.toml");
+const DEFAULT_CONFIG: &str = include_str!("../default_config.toml");
 
 #[derive(Debug, Deserialize)]
 #[serde(default)]
@@ -122,48 +122,24 @@ struct Args {
     init_config: bool,
 }
 
-// fn config_file_path() -> Option<PathBuf> {
-//     let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder")?;
-//     // Some(proj_dirs.config_dir().join("config.toml"))
-//     let path = proj_dirs.config_dir().join("config.toml");
-//     if Path::new(&path).exists() {
-//         println!("Skipping: '{}' already exists.", path.display());
-//         return Some(path);
-//     }
-//     None
-// }
 fn config_file_path() -> PathBuf {
     let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder");
     proj_dirs.expect("REASON").config_dir().join("config.toml")
 }
 
 fn config_file_exists() -> bool {
-    // match config_file_path() {
-    //     Some(_) => {
-    //         return true;
-    //     }
-    //     None => {
-    //         return false;
-    //     }
-    // }
     let path = config_file_path();
     if Path::new(&path).exists() {
-        // println!("config file exists! -> {}", path.display());
         return true;
     }
     return false;
 }
-// fn write_if_missing(path: &str, content: &str) -> io::Result<()> {
-//     if Path::new(path).exists() {
-//         println!("Skipping: '{path}' already exists.");
-//         return Ok(());
-//     }
-//
-//     fs::write(path, content.as_bytes())
-// }
 
 fn create_config_file() -> io::Result<PathBuf> {
     let config_path = config_file_path();
+    if let Some(dir) = config_path.parent() {
+        fs::create_dir_all(dir)?;
+    }
     fs::write(&config_path, DEFAULT_CONFIG)?;
     Ok(config_path)
 }
@@ -171,16 +147,13 @@ fn create_config_file() -> io::Result<PathBuf> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     //parse args
     let args = Args::parse();
-    // let proj_dirs = ProjectDirs::from("com", "wendel-w", "rsreminder")
-    //     .ok_or("Could not determine system config directory")?;
-    // Check argument flags
-    //  print version
     let config_path = config_file_path();
     if args.version {
+        // PRINT VERSION
         println!("Version: {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
-    //  create config file
     } else if args.init_config {
+        // CREATE DEFAULT CONFIG FILE IF NOT ALREADY EXISTS
         if config_file_exists() {
             println!("config file {} already exists!", config_path.display());
             return Ok(());
@@ -200,7 +173,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !config_file_exists() {
         println!("config file {} doesnt exist", config_path.display());
         println!("create it by running:");
-        println!("\trsreminder --init_config");
+        println!("\trsreminder --init-config");
         return Ok(());
     }
     // IF EXISTS CARRY ON
