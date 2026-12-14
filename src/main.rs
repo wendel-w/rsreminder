@@ -5,7 +5,7 @@ use colored::CustomColor;
 use directories::ProjectDirs;
 use rand::RngExt;
 use serde::Deserialize;
-use std::any::type_name_of_val;
+// use std::any::type_name_of_val;
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -43,6 +43,8 @@ struct Config {
     color: Option<ConfigColor>,
     align: Align,
     text_width: usize,
+    empty_lines_below: usize,
+    empty_lines_above: usize,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -50,6 +52,8 @@ impl Default for Config {
             color: None,
             align: Align::Center,
             text_width: 50,
+            empty_lines_below: 1,
+            empty_lines_above: 1,
         }
     }
 }
@@ -260,7 +264,9 @@ fn print_verse(passage: Passage, config: Config) {
     // Setting up color
     let rcolor = set_up_color(config.color.clone());
 
-    println!();
+    for _i in 0..(config.empty_lines_above) {
+        println!();
+    }
 
     for line in textwrap::wrap(&passage.verse, text_width) {
         println!(
@@ -275,5 +281,7 @@ fn print_verse(passage: Passage, config: Config) {
         None => {}
     }
 
-    println!();
+    for _i in 0..(config.empty_lines_below) {
+        println!();
+    }
 }

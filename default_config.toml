@@ -25,6 +25,9 @@ align = "center"
 # Negative values will throw error, I'm working on it!
 text_width = 50
 
+empty_lines_above = 10
+empty_lines_below = 10
+
 
 # Specifying a location field is not obligatory
 # Example verses:
