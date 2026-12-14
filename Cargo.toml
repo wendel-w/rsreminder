@@ -1,6 +1,6 @@
 [package]
 name = "rsreminder"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 description = "A simple cli tool that reminds you of God's word by displaying a random bibleverse. You can add it to your .bashrc for example and see a random verse every time you open the terminal. (It can display any quote or text)"
 license = "MIT"
