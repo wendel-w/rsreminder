@@ -124,6 +124,9 @@ struct Args {
     /// Create a default config file
     #[arg(short, long)]
     init_config: bool,
+    /// Read settings and verses from this file instead of the default config
+    #[arg(short, long)]
+    config_path: Option<String>,
 }
 
 fn config_file_path() -> PathBuf {
@@ -151,7 +154,12 @@ fn create_config_file() -> io::Result<PathBuf> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     //parse args
     let args = Args::parse();
-    let config_path = config_file_path();
+    let config_path: PathBuf;
+    match args.config_path {
+        Some(path) => config_path = (&path).into(),
+        None => config_path = config_file_path(),
+    }
+    println!("using config file: {}", config_path.display());
     if args.version {
         // PRINT VERSION
         println!("Version: {}", env!("CARGO_PKG_VERSION"));

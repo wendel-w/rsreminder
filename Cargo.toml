@@ -1,9 +1,9 @@
 [package]
 name = "rsreminder"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
-description = "A small cli app that displays quotes/bible verses"
-license = "MIT"                                                   # or "MIT OR Apache-2.0", or use license-file = "LICENSE"
+description = "A simple cli tool that reminds you of God's word by displaying a random bibleverse. You can add it to your .bashrc for example and see a random verse every time you open the terminal. (It can display any quote or text)"
+license = "MIT"
 repository = "https://github.com/wendel-w/rsreminder"
 readme = "README.md"
 
