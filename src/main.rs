@@ -159,7 +159,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(path) => config_path = (&path).into(),
         None => config_path = config_file_path(),
     }
-    println!("using config file: {}", config_path.display());
+    // println!("using config file: {}", config_path.display());
     if args.version {
         // PRINT VERSION
         println!("Version: {}", env!("CARGO_PKG_VERSION"));
